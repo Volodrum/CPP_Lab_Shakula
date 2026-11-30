@@ -5,8 +5,12 @@ namespace Core.Storage;
 
 // Файлове сховище: той самий контракт, інша механіка — кеш у пам'яті, дозавантаження при першому
 // зверненні, запис на диск після кожної зміни. Видання, примірники й видачі лежать в одному
-// JSON-списку LibraryItemDto; тип кожного елемента — у полі "kind".
+// JSON-списку LibraryItemRecord; тип кожного елемента — у полі "kind".
 // Тиждень 9: шлях приходить ззовні (StorageOptions.ResolveFullPath у Cli), формат і атомарний запис — у LibraryJson.
+// Тиждень 13: позначено [Obsolete] з власним DiagnosticId. Новий код (Api, Web) отримає попередження CROSSAPP001,
+// яке через TreatWarningsAsErrors зупинить збірку; наявні споживачі (Cli --file, тести) вимикають його точково.
+[Obsolete("Замінено EfBookStore (Infrastructure, SQLite) у lab11. Лишається лише для Cli --file " +
+          "і файлів JSON з lab09; у новому коді не використовувати.", DiagnosticId = "CROSSAPP001")]
 public sealed class FileBookStore(string path) : IBookStore
 {
     private readonly Dictionary<string, ILibraryEntity> _cache = new(StringComparer.OrdinalIgnoreCase);

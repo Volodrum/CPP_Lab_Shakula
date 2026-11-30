@@ -3,6 +3,10 @@ using Core.Domain;
 using Core.Services;
 using Core.Storage;
 
+// FileBookStore позначено [Obsolete] (CROSSAPP001) на тижні 13, але поки Cli ним користується, його поведінка
+// має лишатися перевіреною — тож у цьому файлі попередження вимкнено свідомо.
+#pragma warning disable CROSSAPP001
+
 namespace Core.Tests;
 
 // Тиждень 9: шляхи з конфігурації, JSON колекції (атомарний запис, кирилиця, пошкоджений файл), строк видачі з Library:LoanDays.
