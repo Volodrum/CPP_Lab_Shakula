@@ -1,18 +1,19 @@
+using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using Core.Domain;
 
-namespace Core;
+namespace Cli;
 
 public static class EnvironmentInfo
 {
     public static EnvironmentReport Collect()
     {
-#if NET10_0_OR_GREATER
-        const string targetNote = ".NET 10.0 (Сучасний реліз)";
-#elif NET8_0_OR_GREATER
-        const string targetNote = ".NET 8.0 (LTS)";
-#else
-        const string targetNote = "Старіша версія .NET";
-#endif
+        // Тиждень 13: клас перенесено з Core у Cli — це опис процесу для консолі, а не доменна логіка.
+        // Раніше #if NET10_0_OR_GREATER у Core показував, яку з цілей Core (net10.0 / net8.0) підхопив Cli;
+        // тепер те саме читається з атрибута збірки Core, без умовної компіляції.
+        string targetNote = typeof(Book).Assembly.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkDisplayName
+                            ?? "невідомо";
 
         return new EnvironmentReport(
             RuntimeInformation.OSDescription,

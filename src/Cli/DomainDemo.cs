@@ -1,6 +1,6 @@
 using Core.Domain;
-using Core.Dto;
 using Core.Import;
+using Core.Records;
 using Core.Services;
 
 // Лабораторна 4: демонстрація доменної моделі (запуск: dotnet run --project src/Cli -- --domain).
@@ -39,20 +39,20 @@ internal static class DomainDemo
         Console.WriteLine($" Стан після всіх відмов: {secondLoan}; {copy}");
         Console.WriteLine();
 
-        Console.WriteLine("=== Сценарій 3: ToDto / FromDto ===");
-        LoanDto loanDto = secondLoan.ToDto();
+        Console.WriteLine("=== Сценарій 3: ToRecord / FromRecord ===");
+        LoanRecord loanDto = secondLoan.ToRecord();
         Console.WriteLine($" DTO      : {loanDto}");
-        Loan restored = Loan.FromDto(loanDto, copy);
+        Loan restored = Loan.FromRecord(loanDto, copy);
         Console.WriteLine($" Відновлено: {restored}");
-        TryDo("FromDto: закрита видача без дати", () => Loan.FromDto(loanDto with { Status = "Closed" }, copy));
-        TryDo("FromDto: невідомий статус", () => Loan.FromDto(loanDto with { Status = "Archived" }, copy));
-        TryDo("FromDto: примірник з порожнім ISBN", () => BookCopy.FromDto(new BookCopyDto("C-009", "", false)));
+        TryDo("FromRecord: закрита видача без дати", () => Loan.FromRecord(loanDto with { Status = "Closed" }, copy));
+        TryDo("FromRecord: невідомий статус", () => Loan.FromRecord(loanDto with { Status = "Archived" }, copy));
+        TryDo("FromRecord: примірник з порожнім ISBN", () => BookCopy.FromRecord(new BookCopyRecord("C-009", "", false)));
         Console.WriteLine();
 
-        Console.WriteLine("=== Додаткове 1: ImportResult<BookDto> → сутності + помилки ===");
+        Console.WriteLine("=== Додаткове 1: ImportResult<BookRecord> → сутності + помилки ===");
         if (File.Exists(importPath))
         {
-            ImportResult<Book> books = EntityImport.ToEntities(BookCsvImporter.Load(importPath), Book.FromDto);
+            ImportResult<Book> books = EntityImport.ToEntities(BookCsvImporter.Load(importPath), Book.FromRecord);
             Console.WriteLine($" Файл: {importPath}");
             foreach (Book b in books.Items)
                 Console.WriteLine($"  + {b}");

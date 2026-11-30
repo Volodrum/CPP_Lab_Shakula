@@ -10,7 +10,12 @@ public class BooksApiClientTests
 {
     private static BookModel ValidModel(string id = "") => new()
     {
-        Id = id, Isbn = "978-617-12-3456-7", Title = "Кобзар", Author = "Тарас Шевченко", Year = 1840, Copies = 2
+        Id = id,
+        Isbn = "978-617-12-3456-7",
+        Title = "Кобзар",
+        Author = "Тарас Шевченко",
+        Year = 1840,
+        Copies = 2
     };
 
     [Fact] // фільтр, сортування і сторінка йдуть в Api query-параметрами — фільтрує сервер, а не UI
@@ -22,7 +27,7 @@ public class BooksApiClientTests
 
         Assert.Equal("Кобзар", Assert.Single(page.Items).Title);
         string url = Uri.UnescapeDataString(Assert.Single(api.Requests).Url);
-        Assert.Equal("/api/books?author=Шевченко&sort=-year&page=2&pageSize=5", url);
+        Assert.Equal("/api/v1/books?author=Шевченко&sort=-year&page=2&pageSize=5", url);
     }
 
     [Fact] // JSON запиту — camelCase, без id (його бере маршрут) і без available
@@ -35,20 +40,20 @@ public class BooksApiClientTests
         Assert.True(result.Ok);
         Assert.Equal("B-new", result.Book?.Id);
         var (method, url, body) = Assert.Single(api.Requests);
-        Assert.Equal((HttpMethod.Post, "/api/books"), (method, url));
+        Assert.Equal((HttpMethod.Post, "/api/v1/books"), (method, url));
         using var json = JsonDocument.Parse(body!);
         Assert.Equal(["isbn", "title", "author", "year", "copies"], json.RootElement.EnumerateObject().Select(p => p.Name));
         Assert.Equal("Кобзар", json.RootElement.GetProperty("title").GetString());
     }
 
-    [Fact] // модель з id — PUT на /api/books/{id}
+    [Fact] // модель з id — PUT на /api/v1/books/{id}
     public async Task SaveAsync_WithId_SendsPut()
     {
         var api = new StubApi(_ => StubApi.Json(StubApi.Book()));
 
         await api.Client().SaveAsync(ValidModel("B-1"));
 
-        Assert.Equal((HttpMethod.Put, "/api/books/B-1"), (api.Requests[0].Method, api.Requests[0].Url));
+        Assert.Equal((HttpMethod.Put, "/api/v1/books/B-1"), (api.Requests[0].Method, api.Requests[0].Url));
     }
 
     [Fact] // 400 ValidationProblem → загальний текст + словник помилок за полями
@@ -117,7 +122,7 @@ public class BooksApiClientTests
         ApiResult result = await api.Client().DeleteAsync("B-1");
 
         Assert.True(result.Ok);
-        Assert.Equal((HttpMethod.Delete, "/api/books/B-1"), (api.Requests[0].Method, api.Requests[0].Url));
+        Assert.Equal((HttpMethod.Delete, "/api/v1/books/B-1"), (api.Requests[0].Method, api.Requests[0].Url));
     }
 
     [Fact] // Api не запущений: зміни → ApiResult з поясненням, читання → ApiUnavailableException з тим самим текстом
@@ -158,6 +163,6 @@ public class BooksApiClientTests
     [Fact] // sort=title за замовчуванням не дописується — URL такий самий, як на тижні 10
     public void BookListRequest_DefaultSort_IsOmitted()
     {
-        Assert.Equal("api/books?page=1&pageSize=10", new BookListRequest().ToRelativeUrl());
+        Assert.Equal("api/v1/books?page=1&pageSize=10", new BookListRequest().ToRelativeUrl());
     }
 }

@@ -1,15 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Tests;
 
 // Тиждень 12: те, що Api додав для Blazor-клієнта, — CORS-політика з origin Web і сортування ?sort= на сервері.
 public class WebClientSupportTests
 {
-    private const string Books = "/api/books";
+    private const string Books = "/api/v1/books";
     private const string WebOrigin = "http://localhost:5090"; // значення Cors:WebOrigin з appsettings.json Api
 
     [Fact] // preflight (OPTIONS), який браузер надсилає перед POST з JSON з іншого origin (Blazor WASM)
@@ -102,6 +100,6 @@ public class WebClientSupportTests
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
-        Assert.Equal("Sort", Assert.Single(problem!.Errors.Keys));
+        Assert.Equal("sort", Assert.Single(problem!.Errors.Keys));
     }
 }

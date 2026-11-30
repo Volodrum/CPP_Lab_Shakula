@@ -1,8 +1,10 @@
 using Core.Services;
 
-namespace Api.Contracts;
+namespace Api.Mapping;
 
-// Мапінг між контрактом API і Core в одному місці. Домен про DTO не знає: стрілки йдуть лише з Api в Core.
+// Мапінг між контрактом API (src/Contracts) і Core в одному місці.
+// Тиждень 13: папка src/Api/Contracts → src/Api/Mapping, щоб не плутати з проєктом src/Contracts.
+// Тут немає «контракту» — лише перетворення: BookDto не копія сутності, а її проєкція (copies/available рахуються). Домен про DTO не знає: стрілки йдуть лише з Api в Core.
 public static class BookMapping
 {
     public static BookDto ToDto(this CatalogEntry entry) =>

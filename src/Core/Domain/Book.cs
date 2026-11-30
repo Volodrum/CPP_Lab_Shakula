@@ -1,4 +1,4 @@
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Domain;
 
@@ -43,9 +43,9 @@ public sealed class Book : ILibraryEntity
     }
 
     // Мапінг у формат тижня 3 і назад — знадобиться сховищу тижня 5.
-    public BookDto ToDto() => new(Id, Isbn, Title, Year, Author);
+    public BookRecord ToRecord() => new(Id, Isbn, Title, Year, Author);
 
-    public static Book FromDto(BookDto dto)
+    public static Book FromRecord(BookRecord dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
         return Create(dto.Id, dto.Isbn, dto.Title, dto.Year, dto.Author);

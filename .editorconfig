@@ -1,0 +1,73 @@
+# Тиждень 13: єдині правила стилю й аналізаторів для всього репозиторію.
+# Читають: Visual Studio, Rider, VS Code (C# Dev Kit), dotnet format, компілятор під час dotnet build
+# (EnforceCodeStyleInBuild у Directory.Build.props) і CI на тижні 15.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{json,yml,yaml,csproj,props,targets,xml,http}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{sln,cmd,bat,ps1}]
+end_of_line = crlf
+
+[*.cs]
+# ---------- Форматування
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_space_after_keywords_in_control_flow_statements = true
+csharp_preserve_single_line_statements = true
+csharp_preserve_single_line_blocks = true
+
+# ---------- Стиль мови
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = false:none
+csharp_style_var_when_type_is_apparent = true:none
+csharp_style_prefer_primary_constructors = true:suggestion
+csharp_prefer_braces = when_multiline:none
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_readonly_field = true:warning
+dotnet_style_predefined_type_for_locals_parameters_members = true:suggestion
+
+# ---------- using
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+csharp_using_directive_placement = outside_namespace:warning
+
+# ---------- Іменування: приватні поля — _camelCase, константи — PascalCase
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel
+dotnet_naming_rule.private_fields_underscore.severity = suggestion
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel.required_prefix = _
+dotnet_naming_style.underscore_camel.capitalization = camel_case
+
+# ---------- Аналізатори (severity: none < suggestion < warning < error; warning у збірці = error через TreatWarningsAsErrors)
+dotnet_diagnostic.CA1001.severity = warning   # тип володіє IDisposable-полем, але сам не IDisposable
+dotnet_diagnostic.IDE0005.severity = warning  # зайвий using
+dotnet_diagnostic.IDE0161.severity = warning  # file-scoped namespace
+dotnet_diagnostic.IDE0044.severity = warning  # поле можна зробити readonly
+dotnet_diagnostic.CA2016.severity = warning   # CancellationToken не передано далі
+dotnet_diagnostic.CA1822.severity = suggestion  # «можна зробити static» — підказка, не помилка збірки
+dotnet_diagnostic.CA1848.severity = none      # LoggerMessage-делегати: для навчального Api зайве
+dotnet_diagnostic.CA1305.severity = none      # IFormatProvider: тексти для людини, культура процесу — свідомо
+dotnet_diagnostic.CA1707.severity = none      # підкреслення в іменах тестів: Method_State_Expected
+
+# Згенерований код (міграції EF Core) не форматуємо і не аналізуємо — його перезаписує dotnet ef.
+[src/Infrastructure/Migrations/**.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none

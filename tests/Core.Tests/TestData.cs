@@ -1,5 +1,5 @@
 using Core.Domain;
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Tests;
 
@@ -40,5 +40,5 @@ internal static class TestData
     ];
 
     private static BookCopy Copy(string id, string isbn, bool issued = false) =>
-        BookCopy.FromDto(new BookCopyDto(id, isbn, issued));
+        BookCopy.FromRecord(new BookCopyRecord(id, isbn, issued));
 }

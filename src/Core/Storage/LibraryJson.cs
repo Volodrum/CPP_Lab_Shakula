@@ -1,7 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Core.Domain;
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Storage;
 
@@ -27,11 +27,11 @@ public static class LibraryJson
     {
         // Видання → примірники → видачі: у такому порядку їх і відновлюватиме Read.
         var all = items.ToList();
-        List<LibraryItemDto> dtos =
+        List<LibraryItemRecord> dtos =
         [
-            .. all.OfType<Book>().Select(b => b.ToDto()),
-            .. all.OfType<BookCopy>().Select(c => c.ToDto()),
-            .. all.OfType<Loan>().Select(l => l.ToDto())
+            .. all.OfType<Book>().Select(b => b.ToRecord()),
+            .. all.OfType<BookCopy>().Select(c => c.ToRecord()),
+            .. all.OfType<Loan>().Select(l => l.ToRecord())
         ];
         if (dtos.Count != all.Count)
             throw new NotSupportedException("У файлі зберігаються лише видання, примірники й видачі.");
@@ -44,15 +44,15 @@ public static class LibraryJson
         return dtos.Count;
     }
 
-    // Файл → DTO → сутності. FromDto повторно перевіряє інваріанти, тож рука, що поправила JSON, не обійде правила.
+    // Файл → DTO → сутності. FromRecord повторно перевіряє інваріанти, тож рука, що поправила JSON, не обійде правила.
     // Будь-яка проблема з вмістом — StorageException з іменем файлу; IOException (немає доступу) летить як є.
     public static IReadOnlyList<ILibraryEntity> Read(string path)
     {
         string fullPath = Path.GetFullPath(path);
-        List<LibraryItemDto?> dtos;
+        List<LibraryItemRecord?> dtos;
         try
         {
-            dtos = JsonSerializer.Deserialize<List<LibraryItemDto?>>(File.ReadAllText(fullPath), Options)
+            dtos = JsonSerializer.Deserialize<List<LibraryItemRecord?>>(File.ReadAllText(fullPath), Options)
                 ?? throw new StorageException($"Файл {fullPath} містить null замість списку.", new InvalidDataException());
         }
         catch (JsonException ex)
@@ -70,13 +70,13 @@ public static class LibraryJson
         try
         {
             // Порядок важливий: видача посилається на примірник, тому спершу відновлюємо примірники.
-            foreach (var dto in dtos.OfType<BookDto>()) Put(Book.FromDto(dto));
-            foreach (var dto in dtos.OfType<BookCopyDto>()) Put(BookCopy.FromDto(dto));
-            foreach (var dto in dtos.OfType<LoanDto>())
+            foreach (var dto in dtos.OfType<BookRecord>()) Put(Book.FromRecord(dto));
+            foreach (var dto in dtos.OfType<BookCopyRecord>()) Put(BookCopy.FromRecord(dto));
+            foreach (var dto in dtos.OfType<LoanRecord>())
             {
                 var copy = byId.GetValueOrDefault(dto.CopyId) as BookCopy
                     ?? throw new InvalidDataException($"видача {dto.Id} посилається на відсутній примірник {dto.CopyId}");
-                Put(Loan.FromDto(dto, copy));
+                Put(Loan.FromRecord(dto, copy));
             }
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidDataException)

@@ -1,8 +1,9 @@
 using System.Text.Encodings.Web;
+using System.Text.Json;
 using Api;
-using Api.Contracts;
 using Api.Endpoints;
 using Api.Errors;
+using Api.Mapping;
 using Api.Validation;
 using Core.Abstractions;
 using Core.Services;
@@ -20,6 +21,8 @@ using Scalar.AspNetCore;
 // не змінилися — змінилася лише реєстрація сховища в DI нижче.
 // Тиждень 12: другий клієнт — Blazor (src/Web). Для нього тут лише CORS-політика і ?sort=; DTO перенесено
 // в спільний src/Contracts (дод. завдання 3), JSON від цього не змінився.
+// Тиждень 13: явний camelCase, один формат ProblemDetails для 400/404/409/500, маршрути /api/v1/books.
+// Залежності: Api → Core, Infrastructure, Contracts. Лише тут IBookStore склеюється з EfBookStore.
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- OpenAPI-документ /openapi/v1.json (UI Scalar підключається нижче, лише в Development)
@@ -36,15 +39,24 @@ builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document,
 }));
 
 // ---------- Помилки: формат RFC 9457 + власний обробник винятків (DomainException → 409, кривий JSON → 400)
-builder.Services.AddProblemDetails();
+// Тиждень 13: усі помилки (400, 404, 405, 409, 500) — один формат. instance = метод і шлях запиту, traceId додає
+// сам ProblemDetailsService. Stack trace і тип винятку не потрапляють у тіло в жодному середовищі.
+builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = ctx =>
+    ctx.ProblemDetails.Instance ??= $"{ctx.HttpContext.Request.Method} {ctx.HttpContext.Request.Path}");
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 // Помилки зв'язування (порожнє тіло, "copies":"abc", page=abc) — винятком у ApiExceptionHandler в усіх середовищах,
 // щоб відповідь була однакова: 400 з текстом, а для JSON — ще й з полем, яке не розібралося.
 builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
 
-// JSON-контракт: camelCase (за замовчуванням для Web), кирилиця й апостроф як є, а не Ц / '.
+// JSON-контракт: camelCase задано явно (тиждень 13) — контракт не залежить від того, що вважається
+// «за замовчуванням» у конкретній версії ASP.NET. Кирилиця й апостроф — як є, а не Ц / '.
 // Relaxed-енкодер безпечний, бо відповіді йдуть як application/json і не вбудовуються в HTML-сторінку.
-builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping);
+builder.Services.ConfigureHttpJsonOptions(o =>
+{
+    o.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    o.SerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase; // ключі errors: "isbn", як поле в тілі запиту
+    o.SerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+});
 
 // ---------- Сховище і сервіси (DI). Обробники отримують їх параметрами делегата, а не через static.
 // DbContext — Scoped (так реєструє AddDbContext): він не потокобезпечний, тож кожен HTTP-запит має власний.
@@ -120,7 +132,7 @@ app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" }))
     .WithTags("Service")
     .WithSummary("Перевірка, що сервіс живий");
 
-app.MapBooks();
+app.MapBooks(); // /api/v1/books + застарілий псевдонім /api/books (тиждень 13)
 
 app.Run();
 

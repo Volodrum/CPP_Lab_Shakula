@@ -1,0 +1,24 @@
+<Project>
+
+  <!-- Тиждень 13 (дод. завдання 1): спільні налаштування для всіх проєктів рішення.
+       MSBuild підхоплює цей файл автоматично для кожного .csproj нижче за деревом,
+       тож у самих .csproj лишається лише те, що відрізняє проєкт (TargetFramework, посилання, пакети). -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Аналізатори .NET (CA*) і правила стилю (IDE*) з .editorconfig — під час кожного dotnet build. -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Попередження = помилка: «0 Warning(s)» підтримується збіркою, а не дисципліною. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- IDE0005 (зайвий using) у збірці працює лише з XML-документацією; самі коментарі /// не вимагаємо. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-namespace Core.Dto;
+namespace Core.Import;
 
 public sealed record ImportResult<T>(IReadOnlyList<T> Items, IReadOnlyList<string> Errors)
 {

@@ -5,8 +5,6 @@
        ні рядка підключення до БД — тільки HTTP. Тест WebArchitectureTests перевіряє це. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 

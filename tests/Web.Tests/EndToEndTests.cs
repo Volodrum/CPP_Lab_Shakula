@@ -39,7 +39,11 @@ public class EndToEndTests
 {
     private static BookModel Kobzar() => new()
     {
-        Isbn = "978-617-12-3456-7", Title = "Кобзар", Author = "Тарас Шевченко", Year = 1840, Copies = 2
+        Isbn = "978-617-12-3456-7",
+        Title = "Кобзар",
+        Author = "Тарас Шевченко",
+        Year = 1840,
+        Copies = 2
     };
 
     [Fact] // сценарій захисту 2–4: порожній список → створення → редагування → невалідна форма → конфлікт → видалення
@@ -67,12 +71,12 @@ public class EndToEndTests
         // Невалідна форма: порожні ISBN і назва, copies = -1 → 400 зі словником полів від FluentValidation в Api.
         ApiResult invalid = await client.CreateAsync(new BookModel { Isbn = "", Title = "", Year = 2000, Copies = -1 });
         Assert.Equal(BooksApiClient.ValidationFailed, invalid.Message);
-        Assert.Equal(["Copies", "Isbn", "Title"], invalid.Errors!.Keys.Order());
-        Assert.Contains("ISBN обов'язковий.", invalid.Errors["Isbn"]);
+        Assert.Equal(["copies", "isbn", "title"], invalid.Errors!.Keys.Order()); // ключі camelCase; BookEdit зіставляє їх з полями без урахування регістру
+        Assert.Contains("ISBN обов'язковий.", invalid.Errors["isbn"]);
 
         // Правило, якого немає на клієнті (контрольний формат ISBN), — теж лише від сервера.
         ApiResult badIsbn = await client.CreateAsync(new BookModel { Isbn = "12-34", Title = "X", Year = 2000 });
-        Assert.Equal("Isbn", Assert.Single(badIsbn.Errors!.Keys));
+        Assert.Equal("isbn", Assert.Single(badIsbn.Errors!.Keys));
 
         ApiResult duplicate = await client.CreateAsync(Kobzar());
         Assert.True(duplicate.IsConflict);

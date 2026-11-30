@@ -1,4 +1,4 @@
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Import;
 
@@ -10,7 +10,7 @@ public static class EntityImport
         ImportResult<TDto> source,
         Func<TDto, TEntity> fromDto,
         Action<string>? onSkipped = null)
-        where TDto : LibraryItemDto
+        where TDto : LibraryItemRecord
     {
         var items = new List<TEntity>();
         var errors = new List<string>(source.Errors);

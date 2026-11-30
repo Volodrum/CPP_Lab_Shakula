@@ -1,4 +1,4 @@
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Domain;
 
@@ -103,10 +103,10 @@ public sealed class Loan : ILibraryEntity
                 $"Дата повернення {returnedOn:dd.MM.yyyy} не може бути раніше дати видачі {issuedOn:dd.MM.yyyy}");
     }
 
-    public LoanDto ToDto() => new(Id, Copy.Id, ReaderId, IssuedOn, ReturnedOn, Status.ToString(), LoanDays);
+    public LoanRecord ToRecord() => new(Id, Copy.Id, ReaderId, IssuedOn, ReturnedOn, Status.ToString(), LoanDays);
 
     // Відновлення з файлу: ті самі перевірки аргументів + узгодженість статусу, дат і примірника.
-    public static Loan FromDto(LoanDto dto, BookCopy copy)
+    public static Loan FromRecord(LoanRecord dto, BookCopy copy)
     {
         ArgumentNullException.ThrowIfNull(dto);
         ValidateArguments(dto.Id, copy, dto.ReaderId, dto.IssuedOn);

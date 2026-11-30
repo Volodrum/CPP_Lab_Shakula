@@ -4,7 +4,9 @@ namespace Core.Services;
 // і це працювало, бо сервіс був Singleton. Тепер сервіс Scoped (над Scoped DbContext), тож замок винесено в окремий
 // об'єкт, який Api реєструє як Singleton і віддає кожному екземпляру CatalogService.
 // Між процесами (два запущені Api над одним app.db) порядок гарантує вже БД: унікальний індекс + транзакція.
-public sealed class CatalogWriteGate
+// Тиждень 13 (CA1001): замок володіє SemaphoreSlim, тож сам IDisposable. Singleton у DI звільняє контейнер
+// під час зупинки Api; у тестах Core і в Cli gate живе стільки ж, скільки процес.
+public sealed class CatalogWriteGate : IDisposable
 {
     private readonly SemaphoreSlim _semaphore = new(1, 1);
 
@@ -13,6 +15,8 @@ public sealed class CatalogWriteGate
         await _semaphore.WaitAsync(ct);
         return new Releaser(_semaphore);
     }
+
+    public void Dispose() => _semaphore.Dispose();
 
     private sealed class Releaser(SemaphoreSlim semaphore) : IDisposable
     {

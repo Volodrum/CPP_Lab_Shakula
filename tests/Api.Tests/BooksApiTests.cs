@@ -2,13 +2,11 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using Api.Contracts;
 using Core.Abstractions;
 using Core.Domain;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,7 +17,7 @@ namespace Api.Tests;
 // Кожен тест — свій екземпляр застосунку з власним файлом SQLite (ApiFactory), засіяним SampleData: тести не ділять стан.
 public class BooksApiTests
 {
-    private const string Books = "/api/books";
+    private const string Books = "/api/v1/books";
 
     private static HttpClient NewClient() => new ApiFactory().CreateClient();
 
@@ -73,8 +71,8 @@ public class BooksApiTests
         var response = await client.PostAsJsonAsync(Books, new SaveBookRequest("", "", null, 3000, -1));
 
         var problem = await ReadValidationProblem(response);
-        Assert.Equal(["Copies", "Isbn", "Title", "Year"], problem.Errors.Keys.Order());
-        Assert.Contains("ISBN обов'язковий.", problem.Errors["Isbn"]);
+        Assert.Equal(["copies", "isbn", "title", "year"], problem.Errors.Keys.Order()); // тиждень 13: camelCase, як поля тіла
+        Assert.Contains("ISBN обов'язковий.", problem.Errors["isbn"]);
     }
 
     [Fact] // сценарій захисту: PUT з порожньою назвою — 400, видання не змінилося
@@ -84,7 +82,7 @@ public class BooksApiTests
 
         var response = await client.PutAsJsonAsync($"{Books}/B-001", new SaveBookRequest("978-0-201-61622-4", " ", null, 1999, 4));
 
-        Assert.Equal("Title", Assert.Single((await ReadValidationProblem(response)).Errors.Keys));
+        Assert.Equal("title", Assert.Single((await ReadValidationProblem(response)).Errors.Keys));
         var book = await client.GetFromJsonAsync<BookDto>($"{Books}/B-001");
         Assert.Equal("Прагматичний програміст", book!.Title);
     }
@@ -112,7 +110,7 @@ public class BooksApiTests
 
         var response = await client.PostAsync(Books, new StringContent(body, Encoding.UTF8, "application/json"));
 
-        Assert.Equal("Copies", Assert.Single((await ReadValidationProblem(response)).Errors.Keys));
+        Assert.Equal("copies", Assert.Single((await ReadValidationProblem(response)).Errors.Keys));
     }
 
     [Fact]
@@ -172,8 +170,8 @@ public class BooksApiTests
     }
 
     [Theory]
-    [InlineData("page=0", "Page")]
-    [InlineData("pageSize=500", "PageSize")]
+    [InlineData("page=0", "page")]
+    [InlineData("pageSize=500", "pageSize")]
     public async Task List_InvalidPaging_Returns400(string query, string field)
     {
         using var client = NewClient();
@@ -191,9 +189,9 @@ public class BooksApiTests
         using var doc = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
         var paths = doc.RootElement.GetProperty("paths");
 
-        Assert.Equal(["get", "post"], Methods(paths.GetProperty("/api/books")));
-        Assert.Equal(["delete", "get", "put"], Methods(paths.GetProperty("/api/books/{id}")));
-        Assert.True(paths.GetProperty("/api/books").GetProperty("post").GetProperty("responses").TryGetProperty("409", out _));
+        Assert.Equal(["get", "post"], Methods(paths.GetProperty("/api/v1/books")));
+        Assert.Equal(["delete", "get", "put"], Methods(paths.GetProperty("/api/v1/books/{id}")));
+        Assert.True(paths.GetProperty("/api/v1/books").GetProperty("post").GetProperty("responses").TryGetProperty("409", out _));
 
         static string[] Methods(JsonElement path) => path.EnumerateObject().Select(p => p.Name).Order().ToArray();
     }
@@ -253,7 +251,7 @@ public class BooksApiTests
     {
         public const string SecretPath = @"C:\srv\secret\library.json";
 
-        private static Exception Fail() => new IOException($"Disk failure while reading {SecretPath}");
+        private static IOException Fail() => new IOException($"Disk failure while reading {SecretPath}");
 
         public IReadOnlyList<T> List<T>() where T : class, ILibraryEntity => throw Fail();
         public T? GetById<T>(string id) where T : class, ILibraryEntity => throw Fail();

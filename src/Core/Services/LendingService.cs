@@ -150,7 +150,7 @@ public sealed class LendingService(IBookStore store, INotificationSink? sink = n
     // Подія — для кожного фактично доданого запису, як в AddBook.
     private bool TryAddImported(Book book, HashSet<string> knownIsbns)
     {
-        if (_store.GetById<ILibraryEntity>(book.Id) is not null ||!knownIsbns.Add(IsbnRules.Compact(book.Isbn)))
+        if (_store.GetById<ILibraryEntity>(book.Id) is not null || !knownIsbns.Add(IsbnRules.Compact(book.Isbn)))
             return false;
 
         _store.Add(book);
@@ -176,7 +176,7 @@ public sealed class LendingService(IBookStore store, INotificationSink? sink = n
         return _store.List<T>().Where(predicate).ToList();
     }
 
-    public Book? FindByIsbn(string isbn) => Search<Book>(b => b.HasIsbn(isbn)).FirstOrDefault();
+    public Book? FindByIsbn(string isbn) => Search<Book>(b => b.HasIsbn(isbn)) is [var first, ..] ? first : null;
 
     public IReadOnlyList<BookCopy> CopiesOf(Book book) => Search<BookCopy>(c => book.HasIsbn(c.Isbn));
 

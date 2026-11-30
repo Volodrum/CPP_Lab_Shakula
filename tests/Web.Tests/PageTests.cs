@@ -93,8 +93,8 @@ public class BooksPageTests : BunitContext
         var cut = Render<Books>();
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll("tbody tr")));
 
-        cut.FindAll("th").Single(th => th.TextContent.StartsWith("Рік")).Click();
-        cut.FindAll("th").Single(th => th.TextContent.StartsWith("Рік")).Click();
+        cut.FindAll("th").Single(th => th.TextContent.StartsWith("Рік", StringComparison.Ordinal)).Click();
+        cut.FindAll("th").Single(th => th.TextContent.StartsWith("Рік", StringComparison.Ordinal)).Click();
 
         cut.WaitForAssertion(() => Assert.Equal(3, api.Requests.Count));
         Assert.Contains("sort=year", api.Requests[1].Url);
@@ -249,7 +249,7 @@ public class BookEditPageTests : BunitContext
     [Fact] // OnParametersSetAsync: той самий компонент, новий Id маршруту — дані перечитуються
     public void ChangingRouteId_ReloadsBook()
     {
-        Use(new StubApi(r => StubApi.Json(r.RequestUri!.AbsolutePath.EndsWith("B-2")
+        Use(new StubApi(r => StubApi.Json(r.RequestUri!.AbsolutePath.EndsWith("B-2", StringComparison.Ordinal)
             ? StubApi.Book("B-2", "Енеїда")
             : StubApi.Book("B-1", "Кобзар"))));
         var cut = Render<BookEdit>(p => p.Add(c => c.Id, "B-1"));
@@ -271,7 +271,7 @@ public class BookEditPageTests : BunitContext
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() => Assert.Equal(2, api.Requests.Count));
-        Assert.Equal((HttpMethod.Put, "/api/books/B-1"), (api.Requests[1].Method, api.Requests[1].Url));
+        Assert.Equal((HttpMethod.Put, "/api/v1/books/B-1"), (api.Requests[1].Method, api.Requests[1].Url));
         Assert.Contains("\"copies\":5", api.Requests[1].Body);
     }
 }

@@ -1,4 +1,4 @@
-namespace Core;
+namespace Cli;
 
 public sealed record EnvironmentReport(
     string OsDescription,
