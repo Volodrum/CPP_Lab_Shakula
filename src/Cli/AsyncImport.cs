@@ -14,7 +14,7 @@ internal sealed record AsyncImportOptions(string Path, TimeSpan? Timeout, bool S
         string? ValueAfter(string key)
         {
             int i = Array.IndexOf(args, key);
-            return i >= 0 && i + 1 < args.Length && !args[i + 1].StartsWith("--") ? args[i + 1] : null;
+            return i >= 0 && i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal) ? args[i + 1] : null;
         }
 
         TimeSpan? timeout = double.TryParse(ValueAfter("--timeout"), NumberStyles.Float, CultureInfo.InvariantCulture,

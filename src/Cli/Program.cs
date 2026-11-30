@@ -23,7 +23,7 @@ catch (Exception ex) when (ex is InvalidOperationException or InvalidDataExcepti
 }
 
 // Перший аргумент після команди, що не є ключем (--file, --Storage:FileName=…): export my.json → "my.json".
-string? Operand() => args.Skip(1).FirstOrDefault(a => !a.StartsWith("--"));
+string? Operand() => args.Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
 
 // ---------- Режими попередніх лабораторних ----------
 switch (args)
@@ -42,7 +42,7 @@ switch (args)
             new LendingService(new InMemoryBookStore()));
     case ["--import", ..]:
         return ImportDemo.Run(args.Length > 1 ? args[1] : AppSettings.Sample("sample.csv"));
-    case [var file, ..] when !file.StartsWith("--") && !file.StartsWith("report"):
+    case [var file, ..] when !file.StartsWith("--", StringComparison.Ordinal) && !file.StartsWith("report", StringComparison.Ordinal):
         return ImportDemo.Run(file);
 }
 
@@ -106,7 +106,7 @@ Console.WriteLine($"Дані: видань {books.Length}, примірникі�
                   $"дата звіту {today:dd.MM.yyyy}{(shuffle ? "; порядок джерела перемішано" : "")}");
 Console.WriteLine();
 
-var command = args.FirstOrDefault(a => !a.StartsWith("--")) ?? "report-top";
+var command = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? "report-top";
 string[] all = ["report-top", "report-overdue", "report-low", "report-groups", "report-sum", "report-books", "report-join", "report-query"];
 
 foreach (string report in command == "report-all" ? all : [command])
@@ -170,7 +170,7 @@ void RunReport(string report)
             break;
         case "report-bench":
             Header("Stopwatch: LowStock на згенерованих даних");
-            string? size = args.Skip(1).FirstOrDefault(a => !a.StartsWith("--"));
+            string? size = args.Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
             BenchDemo.Run(int.TryParse(size, out int count) ? count : 100_000);
             break;
         default:
@@ -236,7 +236,7 @@ static async Task<int> ImportCatalogAsync(LendingService service, AsyncImportOpt
     return 1;
 
     Task<int> Import(CancellationToken ct) => options.Stream
-        ? service.ImportAsync(importer.StreamAsync(path), ct) // токен дійде до StreamAsync через WithCancellation
+        ? service.ImportAsync(importer.StreamAsync(path, ct), ct) // токен — і в StreamAsync, і в ImportAsync
         : service.ImportAsync(importer, path, progress, ct);
 
     void Say(string message)

@@ -70,7 +70,7 @@ internal sealed record AppSettings(
     // AddCommandLine бере лише --Ключ=значення: решта аргументів (export, --file, report-top) — команди програми,
     // і провайдер не повинен приймати «--file --cache» за ключ file зі значенням --cache.
     private static string[] ConfigArguments(string[] args) =>
-        [.. args.Where(a => a.StartsWith("--") && a.Contains('='))];
+        [.. args.Where(a => a.StartsWith("--", StringComparison.Ordinal) && a.Contains('='))];
 
     private static string Describe(IConfigurationProvider provider) => provider switch
     {

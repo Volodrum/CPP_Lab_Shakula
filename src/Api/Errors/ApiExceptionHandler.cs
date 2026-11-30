@@ -15,10 +15,10 @@ namespace Api.Errors;
 public sealed class ApiExceptionHandler(IProblemDetailsService problemDetails, ILogger<ApiExceptionHandler> logger)
     : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext http, Exception exception, CancellationToken ct)
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         // Клієнт сам закрив з'єднання — відповідати нікому.
-        if (exception is OperationCanceledException && http.RequestAborted.IsCancellationRequested)
+        if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
             return true;
 
         ProblemDetails problem = exception switch
@@ -29,13 +29,14 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problemDetails, I
             _ => Unexpected(exception)
         };
 
-        http.Response.StatusCode = problem.Status!.Value;
-        return await problemDetails.TryWriteAsync(new ProblemDetailsContext { HttpContext = http, ProblemDetails = problem });
+        httpContext.Response.StatusCode = problem.Status!.Value;
+        return await problemDetails.TryWriteAsync(new ProblemDetailsContext { HttpContext = httpContext, ProblemDetails = problem });
     }
 
     private ProblemDetails Conflict(DomainException exception)
     {
-        logger.LogInformation("Доменна відмова: {Message}", exception.Message);
+        if (logger.IsEnabled(LogLevel.Information))
+            logger.LogInformation("Доменна відмова: {Message}", exception.Message);
         return new ProblemDetails
         {
             Status = StatusCodes.Status409Conflict,

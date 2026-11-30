@@ -251,7 +251,7 @@ public class BooksApiTests
     {
         public const string SecretPath = @"C:\srv\secret\library.json";
 
-        private static Exception Fail() => new IOException($"Disk failure while reading {SecretPath}");
+        private static IOException Fail() => new IOException($"Disk failure while reading {SecretPath}");
 
         public IReadOnlyList<T> List<T>() where T : class, ILibraryEntity => throw Fail();
         public T? GetById<T>(string id) where T : class, ILibraryEntity => throw Fail();

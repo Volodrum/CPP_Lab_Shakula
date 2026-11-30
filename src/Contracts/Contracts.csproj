@@ -4,8 +4,6 @@
        Жодних посилань: ні Core, ні ASP.NET, ні EF — лише форма JSON-повідомлень. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <RootNamespace>CrossApp.Contracts</RootNamespace>
   </PropertyGroup>
 

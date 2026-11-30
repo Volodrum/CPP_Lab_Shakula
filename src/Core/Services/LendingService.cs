@@ -176,7 +176,7 @@ public sealed class LendingService(IBookStore store, INotificationSink? sink = n
         return _store.List<T>().Where(predicate).ToList();
     }
 
-    public Book? FindByIsbn(string isbn) => Search<Book>(b => b.HasIsbn(isbn)).FirstOrDefault();
+    public Book? FindByIsbn(string isbn) => Search<Book>(b => b.HasIsbn(isbn)) is [var first, ..] ? first : null;
 
     public IReadOnlyList<BookCopy> CopiesOf(Book book) => Search<BookCopy>(c => book.HasIsbn(c.Isbn));
 

@@ -38,15 +38,15 @@ public class WebArchitectureTests
         var names = typeof(BooksApiClient).Assembly.GetReferencedAssemblies().Select(a => a.Name!).ToList();
 
         Assert.Contains("Contracts", names);
-        Assert.DoesNotContain(names, n => n is "Core" or "Infrastructure" || n.StartsWith("Microsoft.EntityFrameworkCore")
-                                          || n.StartsWith("Microsoft.Data.Sqlite"));
+        Assert.DoesNotContain(names, n => n is "Core" or "Infrastructure" || n.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal)
+                                          || n.StartsWith("Microsoft.Data.Sqlite", StringComparison.Ordinal));
     }
 
     [Fact] // самоперевірка 1: у .razor і .cs Web немає жодного localhost-літерала чи порту Api
     public void WebSources_HaveNoHardcodedApiAddress()
     {
         var offenders = Directory.EnumerateFiles(WebDir, "*.*", SearchOption.AllDirectories)
-            .Where(f => f.EndsWith(".cs") || f.EndsWith(".razor"))
+            .Where(f => f.EndsWith(".cs", StringComparison.Ordinal) || f.EndsWith(".razor", StringComparison.Ordinal))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .Where(f => Regex.IsMatch(File.ReadAllText(f), @"localhost|127\.0\.0\.1|:5080"))
@@ -83,6 +83,6 @@ public class WebArchitectureTests
     {
         var names = typeof(BookDto).Assembly.GetReferencedAssemblies().Select(a => a.Name!).ToList();
 
-        Assert.All(names, n => Assert.True(n.StartsWith("System") || n == "netstandard", n));
+        Assert.All(names, n => Assert.True(n.StartsWith("System", StringComparison.Ordinal) || n == "netstandard", n));
     }
 }

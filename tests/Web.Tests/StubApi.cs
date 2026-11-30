@@ -22,12 +22,12 @@ public sealed class StubApi : HttpMessageHandler
     public BooksApiClient Client(TimeSpan? timeout = null) =>
         new(new HttpClient(this) { BaseAddress = new Uri("http://api.test/"), Timeout = timeout ?? TimeSpan.FromSeconds(5) });
 
-    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        string? body = request.Content is null ? null : await request.Content.ReadAsStringAsync(ct);
+        string? body = request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         lock (Requests)
             Requests.Add((request.Method, request.RequestUri!.PathAndQuery, body));
-        return await _respond(request, ct);
+        return await _respond(request, cancellationToken);
     }
 
     public static HttpResponseMessage Json(object value, HttpStatusCode status = HttpStatusCode.OK, string mediaType = "application/json") =>
