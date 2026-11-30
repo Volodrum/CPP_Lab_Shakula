@@ -165,8 +165,8 @@ generated_code = true
 
 | Що знайшли | Скільки | Як виправлено |
 | :--------- | ------: | :------------ |
-| `dotnet format --verify-no-changes` до форматування: ENDOFLINE / WHITESPACE / FINALNEWLINE | 7068 / 13 / 1 | окремий коміт «format only» (CRLF → LF, ініціалізатори, пробіли) |
-| IDE0005 — зайвий `using` | 14 | видалено (`using Api.Contracts;`, `using Microsoft.AspNetCore.Mvc.Testing;` …) |
+| `dotnet format --verify-no-changes` до форматування: ENDOFLINE (робоча копія з `core.autocrlf=true`) / WHITESPACE / FINALNEWLINE | 7068 / 13 / 1 | окремий коміт «format only» (CRLF → LF, ініціалізатори, пробіли) |
+| IDE0005 — зайвий `using` | 7 | видалено (`using Api.Contracts;`, `using Microsoft.AspNetCore.Mvc.Testing;` …) |
 | CA1310 — `StartsWith/EndsWith` без `StringComparison` | 15 | `StringComparison.Ordinal` (Cli, тести) |
 | CA1001 — `CatalogWriteGate` володіє `SemaphoreSlim`, але не `IDisposable` | 1 | `CatalogWriteGate : IDisposable` (Singleton звільняє DI-контейнер) |
 | CA2016 — токен не передано в `StreamAsync` | 1 | `importer.StreamAsync(path, ct)` |
