@@ -22,7 +22,7 @@ var apiTimeout = TimeSpan.FromSeconds(builder.Configuration.GetValue("Api:Timeou
 // як у new HttpClient() в кожному компоненті), а адреса й тайм-аут налаштовуються в одному місці.
 builder.Services.AddHttpClient<BooksApiClient>(client =>
 {
-    client.BaseAddress = apiBaseUri; // зі слешем у кінці — відносні "api/books" додаються до нього
+    client.BaseAddress = apiBaseUri; // зі слешем у кінці — відносні "api/v1/books" додаються до нього
     client.Timeout = apiTimeout;
 });
 

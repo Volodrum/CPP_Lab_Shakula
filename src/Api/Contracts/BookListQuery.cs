@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Contracts;
 
-// Параметри рядка запиту GET /api/books (через [AsParameters]): ?author=...&search=...&page=1&pageSize=20.
+// Параметри рядка запиту GET /api/v1/books (через [AsParameters]): ?author=...&search=...&page=1&pageSize=20.
 //   author — частина імені автора (варіант «Бібліотека»), без урахування регістру;
 //   search — частина назви, автора або ISBN (дод. завдання 1);
 //   page, pageSize — пагінація (дод. завдання 1), за замовчуванням 1 і 20;

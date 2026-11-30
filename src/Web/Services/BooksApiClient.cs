@@ -5,7 +5,7 @@ using Web.Contracts;
 namespace Web.Services;
 
 // Типізований клієнт Api (реєструється AddHttpClient<BooksApiClient> у Program.cs, базова адреса — з Api:BaseUrl).
-// Він знає лише маршрути /api/books і форму JSON; ні БД, ні доменних правил тут немає.
+// Він знає лише маршрути /api/v1/books і форму JSON; ні БД, ні доменних правил тут немає.
 //
 // Дві групи методів:
 //   читання (List/Find/Ping) — повертають дані або кидають ApiUnavailableException / HttpRequestException;
@@ -19,7 +19,7 @@ public sealed class BooksApiClient(HttpClient http)
     public const string ValidationFailed = "Дані не пройшли перевірку.";
     public const string NotFoundText = "Запис не знайдено — можливо, його вже видалили.";
 
-    private const string Books = "api/books";
+    private const string Books = BookRoutes.V1; // "api/v1/books" — з Contracts, той самий рядок, що в Api
 
     public Uri? BaseAddress => http.BaseAddress;
 

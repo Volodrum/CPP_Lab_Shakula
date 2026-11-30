@@ -17,7 +17,7 @@ namespace Api.Tests;
 // Кожен тест — свій екземпляр застосунку з власним файлом SQLite (ApiFactory), засіяним SampleData: тести не ділять стан.
 public class BooksApiTests
 {
-    private const string Books = "/api/books";
+    private const string Books = "/api/v1/books";
 
     private static HttpClient NewClient() => new ApiFactory().CreateClient();
 
@@ -189,9 +189,9 @@ public class BooksApiTests
         using var doc = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json"));
         var paths = doc.RootElement.GetProperty("paths");
 
-        Assert.Equal(["get", "post"], Methods(paths.GetProperty("/api/books")));
-        Assert.Equal(["delete", "get", "put"], Methods(paths.GetProperty("/api/books/{id}")));
-        Assert.True(paths.GetProperty("/api/books").GetProperty("post").GetProperty("responses").TryGetProperty("409", out _));
+        Assert.Equal(["get", "post"], Methods(paths.GetProperty("/api/v1/books")));
+        Assert.Equal(["delete", "get", "put"], Methods(paths.GetProperty("/api/v1/books/{id}")));
+        Assert.True(paths.GetProperty("/api/v1/books").GetProperty("post").GetProperty("responses").TryGetProperty("409", out _));
 
         static string[] Methods(JsonElement path) => path.EnumerateObject().Select(p => p.Name).Order().ToArray();
     }

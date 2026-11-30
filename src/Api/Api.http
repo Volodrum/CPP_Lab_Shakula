@@ -1,10 +1,10 @@
-# Лабораторна 10: цикл create-read-update-delete над /api/books.
+# Лабораторна 10: цикл create-read-update-delete над /api/books (з тижня 13 — /api/v1/books).
 # Запуск API: dotnet run --project src/Api   (порт 5080 з launchSettings.json)
 # Visual Studio 17.12+, Rider або VS Code REST Client: запити виконуються по черзі,
 # id створеного видання підставляється з відповіді POST ({{create.response.body.$.id}}).
 
 @baseUrl = http://localhost:5080
-@books = {{baseUrl}}/api/books
+@books = {{baseUrl}}/api/v1/books
 
 ### 0. Сервіс живий
 GET {{baseUrl}}/health

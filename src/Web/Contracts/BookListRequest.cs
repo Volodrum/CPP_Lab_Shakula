@@ -18,6 +18,6 @@ public sealed record BookListRequest(
             query.Add("sort=" + Uri.EscapeDataString(Sort));
         query.Add($"page={Page}");
         query.Add($"pageSize={PageSize}");
-        return "api/books?" + string.Join('&', query);
+        return BookRoutes.V1 + "?" + string.Join('&', query);
     }
 }

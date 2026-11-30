@@ -4,7 +4,7 @@
 @inject BooksApiClient Api
 @inject NavigationManager Navigation
 
-@* Одна форма для двох сценаріїв: без id — створення (POST /api/books), з id — редагування (PUT /api/books/{id}).
+@* Одна форма для двох сценаріїв: без id — створення (POST /api/v1/books), з id — редагування (PUT /api/v1/books/{id}).
    Помилки 400 від Api (словник errors) показуються біля відповідних полів, 409 — окремим загальним повідомленням. *@
 
 <PageTitle>@(IsNew ? "Нове видання" : "Редагування видання")</PageTitle>

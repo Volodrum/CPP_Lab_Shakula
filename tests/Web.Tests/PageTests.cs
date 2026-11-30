@@ -271,7 +271,7 @@ public class BookEditPageTests : BunitContext
         cut.Find("form").Submit();
 
         cut.WaitForAssertion(() => Assert.Equal(2, api.Requests.Count));
-        Assert.Equal((HttpMethod.Put, "/api/books/B-1"), (api.Requests[1].Method, api.Requests[1].Url));
+        Assert.Equal((HttpMethod.Put, "/api/v1/books/B-1"), (api.Requests[1].Method, api.Requests[1].Url));
         Assert.Contains("\"copies\":5", api.Requests[1].Body);
     }
 }

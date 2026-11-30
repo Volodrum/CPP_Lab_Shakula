@@ -7,7 +7,7 @@ namespace Api.Tests;
 // а дубль ISBN під паралельними запитами дає керований 409, а не 500 з «UNIQUE constraint failed».
 public class PersistenceApiTests
 {
-    private const string Books = "/api/books";
+    private const string Books = "/api/v1/books";
 
     [Fact] // крок 8 завдання: POST → «Ctrl+C» (Dispose хоста) → новий запуск над тим самим файлом → GET
     public async Task Data_SurvivesApiRestart()
