@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
+using Api.Validation;
 using Core;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -73,7 +74,8 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problemDetails, I
         return origin == typeof(DomainException).Assembly;
     }
 
-    // Тіло — JSON, але поле не того типу: "$.copies" → ключ "Copies", як у валідатора.
+    // Тіло — JSON, але поле не того типу: "$.copies" → ключ "Copies", як у валідатора
+    // (у відповіді обидва стають "copies" через DictionaryKeyPolicy = camelCase).
     private static HttpValidationProblemDetails InvalidJson(JsonException exception)
     {
         string field = FieldFromPath(exception.Path);
@@ -84,7 +86,8 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problemDetails, I
                 : "Значення має неправильний тип або формат."]
         })
         {
-            Status = StatusCodes.Status400BadRequest
+            Status = StatusCodes.Status400BadRequest,
+            Title = ValidationFilterExtensions.Title
         };
     }
 

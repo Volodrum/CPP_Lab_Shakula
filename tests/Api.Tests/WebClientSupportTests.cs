@@ -100,6 +100,6 @@ public class WebClientSupportTests
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>();
-        Assert.Equal("Sort", Assert.Single(problem!.Errors.Keys));
+        Assert.Equal("sort", Assert.Single(problem!.Errors.Keys));
     }
 }

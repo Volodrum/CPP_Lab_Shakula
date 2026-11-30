@@ -66,7 +66,9 @@ public class ApiContractTests
             Assert.False(problem.TryGetProperty("stackTrace", out _));
         }
 
-        Assert.True(badRequest.GetProperty("errors").EnumerateObject().Any());
+        Assert.Equal(Api.Validation.ValidationFilterExtensions.Title, badRequest.GetProperty("title").GetString());
+        Assert.All(badRequest.GetProperty("errors").EnumerateObject(),
+            e => Assert.True(char.IsLower(e.Name[0]), $"ключ errors «{e.Name}» не в camelCase"));
     }
 
     [Fact] // імена JSON — camelCase і в списку, і в елементах

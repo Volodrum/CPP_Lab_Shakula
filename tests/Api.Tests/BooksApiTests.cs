@@ -71,8 +71,8 @@ public class BooksApiTests
         var response = await client.PostAsJsonAsync(Books, new SaveBookRequest("", "", null, 3000, -1));
 
         var problem = await ReadValidationProblem(response);
-        Assert.Equal(["Copies", "Isbn", "Title", "Year"], problem.Errors.Keys.Order());
-        Assert.Contains("ISBN обов'язковий.", problem.Errors["Isbn"]);
+        Assert.Equal(["copies", "isbn", "title", "year"], problem.Errors.Keys.Order()); // тиждень 13: camelCase, як поля тіла
+        Assert.Contains("ISBN обов'язковий.", problem.Errors["isbn"]);
     }
 
     [Fact] // сценарій захисту: PUT з порожньою назвою — 400, видання не змінилося
@@ -82,7 +82,7 @@ public class BooksApiTests
 
         var response = await client.PutAsJsonAsync($"{Books}/B-001", new SaveBookRequest("978-0-201-61622-4", " ", null, 1999, 4));
 
-        Assert.Equal("Title", Assert.Single((await ReadValidationProblem(response)).Errors.Keys));
+        Assert.Equal("title", Assert.Single((await ReadValidationProblem(response)).Errors.Keys));
         var book = await client.GetFromJsonAsync<BookDto>($"{Books}/B-001");
         Assert.Equal("Прагматичний програміст", book!.Title);
     }
@@ -110,7 +110,7 @@ public class BooksApiTests
 
         var response = await client.PostAsync(Books, new StringContent(body, Encoding.UTF8, "application/json"));
 
-        Assert.Equal("Copies", Assert.Single((await ReadValidationProblem(response)).Errors.Keys));
+        Assert.Equal("copies", Assert.Single((await ReadValidationProblem(response)).Errors.Keys));
     }
 
     [Fact]
@@ -170,8 +170,8 @@ public class BooksApiTests
     }
 
     [Theory]
-    [InlineData("page=0", "Page")]
-    [InlineData("pageSize=500", "PageSize")]
+    [InlineData("page=0", "page")]
+    [InlineData("pageSize=500", "pageSize")]
     public async Task List_InvalidPaging_Returns400(string query, string field)
     {
         using var client = NewClient();

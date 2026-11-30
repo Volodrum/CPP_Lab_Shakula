@@ -181,7 +181,7 @@ else
         conflict = result.IsConflict;
         foreach (var (key, texts) in result.Errors ?? [])
         {
-            // Ключ Api ("Isbn", "Copies") → поле моделі з тією самою назвою; невідомий ключ ("body") — лише в загальний список.
+            // Ключ Api ("isbn", "copies", з тижня 13 — camelCase) → поле моделі з тією самою назвою без урахування регістру; невідомий ключ ("body") — лише в загальний список.
             var property = typeof(BookModel).GetProperty(key, System.Reflection.BindingFlags.Public |
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.IgnoreCase);
             if (property is not null)
