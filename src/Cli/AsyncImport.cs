@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
-using Core.Dto;
+using Core.Records;
 
 // Лабораторна 8: допоміжні типи для режиму --import-async. Сам сценарій (токен, Ctrl+C, catch) — у Program.cs.
 
@@ -62,9 +62,9 @@ internal static class BigCatalog
     }
 
     // ISBN = "979" + 10 цифр номера: не перетинається з ISBN-978 із SampleData.
-    private static IEnumerable<BookDto> Generate(int count)
+    private static IEnumerable<BookRecord> Generate(int count)
     {
         for (int i = 0; i < count; i++)
-            yield return new BookDto($"G-{i:0000000}", $"979{i:0000000000}", $"Видання {i}", 1950 + i % 76);
+            yield return new BookRecord($"G-{i:0000000}", $"979{i:0000000000}", $"Видання {i}", 1950 + i % 76);
     }
 }

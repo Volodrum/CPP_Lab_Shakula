@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.Json;
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Import;
 
@@ -11,9 +11,9 @@ public static class BookJsonImporter
         PropertyNameCaseInsensitive = true
     };
 
-    public static ImportResult<BookDto> Load(string path, Action<string>? onSkipped = null)
+    public static ImportResult<BookRecord> Load(string path, Action<string>? onSkipped = null)
     {
-        var items = new List<BookDto>();
+        var items = new List<BookRecord>();
         var errors = new List<string>();
 
         void Skip(string reason)
@@ -25,12 +25,12 @@ public static class BookJsonImporter
         try
         {
             string json = File.ReadAllText(path, Encoding.UTF8);
-            List<BookDto> list = JsonSerializer.Deserialize<List<BookDto>>(json, JsonOptions) ?? [];
+            List<BookRecord> list = JsonSerializer.Deserialize<List<BookRecord>>(json, JsonOptions) ?? [];
 
             for (int i = 0; i < list.Count; i++)
             {
                 int index = i + 1;
-                BookDto? book = list[i];
+                BookRecord? book = list[i];
 
                 if (book is null)
                 {
@@ -66,6 +66,6 @@ public static class BookJsonImporter
             Skip($"Помилка читання файлу: {ex.Message}");
         }
 
-        return new ImportResult<BookDto>(items, errors);
+        return new ImportResult<BookRecord>(items, errors);
     }
 }

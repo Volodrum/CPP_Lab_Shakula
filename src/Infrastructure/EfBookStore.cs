@@ -14,7 +14,7 @@ namespace Infrastructure;
 //
 // Читання — AsNoTracking: рядки потрібні лише щоб зібрати доменний об'єкт, відстежувати їхні зміни нема чого.
 // Запис — завантажили рядок (з відстеженням) → змінили поля → SaveChanges сформував UPDATE лише змінених стовпців.
-// Row → домен — через фабрики (Book.Create, BookCopy.FromDto, Loan.FromDto) у RowMapping.
+// Row → домен — через фабрики (Book.Create, BookCopy.FromRecord, Loan.FromRecord) у RowMapping.
 //
 // Синхронні й асинхронні методи мають одну реалізацію *Core(bool async, …): при async=false кожен await отримує
 // вже завершений Task (ToList замість ToListAsync), тож .GetAwaiter().GetResult() не блокує потік і не дає deadlock.

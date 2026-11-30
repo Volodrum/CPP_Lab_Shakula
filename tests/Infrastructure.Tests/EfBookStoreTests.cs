@@ -171,7 +171,7 @@ public class EfBookStoreTests
 
         var store = test.NewStore(db);
         Assert.Equal((19, 52, 21), (store.List<Book>().Count, store.List<BookCopy>().Count, store.List<Loan>().Count));
-        // Видачі відновлюються через Loan.FromDto: стан примірника узгоджений зі статусом видачі
+        // Видачі відновлюються через Loan.FromRecord: стан примірника узгоджений зі статусом видачі
         Assert.All(store.List<Loan>().Where(l => l.IsActive), l => Assert.True(l.Copy.IsIssued));
     }
 }

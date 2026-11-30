@@ -1,4 +1,4 @@
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Domain;
 
@@ -47,9 +47,9 @@ public sealed class BookCopy : ILibraryEntity
         IsIssued = false;
     }
 
-    public BookCopyDto ToDto() => new(Id, Isbn, IsIssued);
+    public BookCopyRecord ToRecord() => new(Id, Isbn, IsIssued);
 
-    public static BookCopy FromDto(BookCopyDto dto)
+    public static BookCopy FromRecord(BookCopyRecord dto)
     {
         ArgumentNullException.ThrowIfNull(dto);
         return Create(dto.Id, dto.Isbn, dto.IsIssued);

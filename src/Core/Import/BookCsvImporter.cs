@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Import;
 
@@ -9,9 +9,9 @@ public static class BookCsvImporter
     private const char Separator = ';';
 
     // onSkipped (лаб. 6, дод. завдання 2): викликач дізнається про пропущений рядок одразу, а не лише з Errors наприкінці.
-    public static ImportResult<BookDto> Load(string path, Action<string>? onSkipped = null)
+    public static ImportResult<BookRecord> Load(string path, Action<string>? onSkipped = null)
     {
-        var items = new List<BookDto>();
+        var items = new List<BookRecord>();
         var errors = new List<string>();
 
         void Skip(string reason)
@@ -44,7 +44,7 @@ public static class BookCsvImporter
             }
         }
 
-        return new ImportResult<BookDto>(items, errors);
+        return new ImportResult<BookRecord>(items, errors);
     }
 
     private static ParseOutcome ParseLine(string line)
@@ -59,14 +59,14 @@ public static class BookCsvImporter
             [_, _, _, var yearStr, ..] when !int.TryParse(yearStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int y) || y < 1450 || y > DateTime.Now.Year
                 => new ParseFailed($"рік '{yearStr}' не є цілим числом або виходить за допустимі межі (1450..{DateTime.Now.Year})"),
             [var id, var isbn, var title, var yearStr]
-                => new ParseOk(new BookDto(id, isbn, title, int.Parse(yearStr, CultureInfo.InvariantCulture))),
+                => new ParseOk(new BookRecord(id, isbn, title, int.Parse(yearStr, CultureInfo.InvariantCulture))),
             [var id, var isbn, var title, var yearStr, var author]
-                => new ParseOk(new BookDto(id, isbn, title, int.Parse(yearStr, CultureInfo.InvariantCulture), string.IsNullOrWhiteSpace(author) ? null : author)),
+                => new ParseOk(new BookRecord(id, isbn, title, int.Parse(yearStr, CultureInfo.InvariantCulture), string.IsNullOrWhiteSpace(author) ? null : author)),
             _ => new ParseFailed($"занадто багато колонок: {parts.Length}")
         };
     }
 
     private abstract record ParseOutcome;
-    private sealed record ParseOk(BookDto Value) : ParseOutcome;
+    private sealed record ParseOk(BookRecord Value) : ParseOutcome;
     private sealed record ParseFailed(string Reason) : ParseOutcome;
 }

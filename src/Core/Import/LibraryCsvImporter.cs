@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Import;
 
@@ -8,9 +8,9 @@ public static class LibraryCsvImporter
 {
     private const char Separator = ';';
 
-    public static ImportResult<LibraryItemDto> Load(string path, Action<string>? onSkipped = null)
+    public static ImportResult<LibraryItemRecord> Load(string path, Action<string>? onSkipped = null)
     {
-        var items = new List<LibraryItemDto>();
+        var items = new List<LibraryItemRecord>();
         var errors = new List<string>();
 
         void Skip(string reason)
@@ -43,7 +43,7 @@ public static class LibraryCsvImporter
             }
         }
 
-        return new ImportResult<LibraryItemDto>(items, errors);
+        return new ImportResult<LibraryItemRecord>(items, errors);
     }
 
     private static ParseOutcome ParseLine(string line)
@@ -65,9 +65,9 @@ public static class LibraryCsvImporter
             ["B" or "b", _, _, _, var yearStr, ..] when !int.TryParse(yearStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int y) || y < 1450 || y > currentYear
                 => new ParseFailed($"рік книги '{yearStr}' не є числом або виходить за допустимі межі (1450..{currentYear})"),
             ["B" or "b", var id, var isbn, var title, var yearStr]
-                => new ParseOk(new BookDto(id, isbn, title, int.Parse(yearStr, CultureInfo.InvariantCulture))),
+                => new ParseOk(new BookRecord(id, isbn, title, int.Parse(yearStr, CultureInfo.InvariantCulture))),
             ["B" or "b", var id, var isbn, var title, var yearStr, var author]
-                => new ParseOk(new BookDto(id, isbn, title, int.Parse(yearStr, CultureInfo.InvariantCulture), string.IsNullOrWhiteSpace(author) ? null : author)),
+                => new ParseOk(new BookRecord(id, isbn, title, int.Parse(yearStr, CultureInfo.InvariantCulture), string.IsNullOrWhiteSpace(author) ? null : author)),
 
             // --- Читачі (префікс 'R') ---
             ["R" or "r", ..] when parts.Length < 4
@@ -75,15 +75,15 @@ public static class LibraryCsvImporter
             ["R" or "r", "", ..] => new ParseFailed("ID читача порожній"),
             ["R" or "r", _, "", _, ..] or ["R" or "r", _, _, "", ..] => new ParseFailed("ПІБ або номер читацького квитка порожні"),
             ["R" or "r", var id, var name, var ticket]
-                => new ParseOk(new ReaderDto(id, name, ticket)),
+                => new ParseOk(new ReaderRecord(id, name, ticket)),
             ["R" or "r", var id, var name, var ticket, var phone]
-                => new ParseOk(new ReaderDto(id, name, ticket, string.IsNullOrWhiteSpace(phone) ? null : phone)),
+                => new ParseOk(new ReaderRecord(id, name, ticket, string.IsNullOrWhiteSpace(phone) ? null : phone)),
 
             _ => new ParseFailed($"занадто багато колонок: {parts.Length}")
         };
     }
 
     private abstract record ParseOutcome;
-    private sealed record ParseOk(LibraryItemDto Value) : ParseOutcome;
+    private sealed record ParseOk(LibraryItemRecord Value) : ParseOutcome;
     private sealed record ParseFailed(string Reason) : ParseOutcome;
 }

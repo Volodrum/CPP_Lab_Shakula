@@ -1,5 +1,5 @@
-using Core.Dto;
 using Core.Import;
+using Core.Records;
 
 // Лабораторна 3: імпорт CSV/JSON (запуск: dotnet run --project src/Cli -- --import [шлях]
 // або dotnet run --project src/Cli -- samples/mixed.csv).
@@ -46,13 +46,13 @@ internal static class ImportDemo
         return 0;
     }
 
-    private static string FormatBook(BookDto b) =>
+    private static string FormatBook(BookRecord b) =>
         $" {b.Id,-6} {b.Isbn,-18} {b.Title,-30} {b.Year,4}  {b.Author}";
 
-    private static string FormatLibraryItem(LibraryItemDto item) => item switch
+    private static string FormatLibraryItem(LibraryItemRecord item) => item switch
     {
-        BookDto b => $" [Книга] {b.Id,-6} {b.Isbn,-18} {b.Title,-26} {b.Year,4}  {b.Author}",
-        ReaderDto r => $" [Читач] {r.Id,-6} {r.TicketNumber,-18} {r.FullName,-26} {r.Phone}",
+        BookRecord b => $" [Книга] {b.Id,-6} {b.Isbn,-18} {b.Title,-26} {b.Year,4}  {b.Author}",
+        ReaderRecord r => $" [Читач] {r.Id,-6} {r.TicketNumber,-18} {r.FullName,-26} {r.Phone}",
         _ => $" {item.Id}: {item}"
     };
 

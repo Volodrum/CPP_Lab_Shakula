@@ -2,11 +2,11 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Core.Abstractions;
 using Core.Domain;
-using Core.Dto;
+using Core.Records;
 
 namespace Core.Storage;
 
-// Тиждень 8: асинхронне читання каталогу з JSON-списку BookDto (формат samples/sample.json тижня 3).
+// Тиждень 8: асинхронне читання каталогу з JSON-списку BookRecord (формат samples/sample.json тижня 3).
 // Справжній асинхронний ввід-вивід: FileStream(useAsync: true) + DeserializeAsync, без Task.Run навколо File.ReadAllText.
 public sealed class JsonCatalogImporter : ICatalogImporter
 {
@@ -18,10 +18,10 @@ public sealed class JsonCatalogImporter : ICatalogImporter
         ct.ThrowIfCancellationRequested(); // уже скасовано — файл навіть не відкриваємо
 
         await using var stream = OpenRead(path);
-        List<BookDto> dtos;
+        List<BookRecord> dtos;
         try
         {
-            dtos = await JsonSerializer.DeserializeAsync<List<BookDto>>(stream, Options, ct)
+            dtos = await JsonSerializer.DeserializeAsync<List<BookRecord>>(stream, Options, ct)
                 ?? throw new DomainException($"Файл {Path.GetFileName(path)} не містить списку.");
         }
         catch (JsonException ex) // технічна помилка формату: загортаємо, але не губимо позицію з InnerException
@@ -46,7 +46,7 @@ public sealed class JsonCatalogImporter : ICatalogImporter
         ct.ThrowIfCancellationRequested();
 
         await using var stream = OpenRead(path);
-        await using var items = JsonSerializer.DeserializeAsyncEnumerable<BookDto>(stream, Options, ct)
+        await using var items = JsonSerializer.DeserializeAsyncEnumerable<BookRecord>(stream, Options, ct)
             .GetAsyncEnumerator(ct);
 
         for (var number = 1; ; number++)
@@ -72,11 +72,11 @@ public sealed class JsonCatalogImporter : ICatalogImporter
 
     // Порушення інваріантів Book — це вже не «поганий аргумент методу», а погані дані каталогу: DomainException
     // з номером запису. ArgumentException лишається в InnerException.
-    private static Book ToBook(BookDto? dto, int number)
+    private static Book ToBook(BookRecord? dto, int number)
     {
         try
         {
-            return Book.FromDto(dto!); // null-елемент списку → ArgumentNullException з FromDto
+            return Book.FromRecord(dto!); // null-елемент списку → ArgumentNullException з FromRecord
         }
         catch (ArgumentException ex)
         {

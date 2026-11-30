@@ -1,10 +1,10 @@
 using Core.Domain;
-using Core.Dto;
+using Core.Records;
 
 namespace Infrastructure.Persistence;
 
 // Перетворення Row ↔ доменний об'єкт в одному місці. Назад у домен — лише через фабрики з перевірками
-// (Book.Create, BookCopy.FromDto, Loan.FromDto): пошкоджений рядок БД дасть виняток, а не «тихий» невалідний об'єкт.
+// (Book.Create, BookCopy.FromRecord, Loan.FromRecord): пошкоджений рядок БД дасть виняток, а не «тихий» невалідний об'єкт.
 // Приватні конструктори й рефлексія тут не використовуються.
 internal static class RowMapping
 {
@@ -31,12 +31,12 @@ internal static class RowMapping
     }
 
     // ---------- BookCopy: ISBN примірника береться з батьківського рядка Books (у Copies є лише BookId).
-    public static BookCopy ToDomain(CopyView view) => BookCopy.FromDto(new BookCopyDto(view.Id, view.Isbn, view.IsIssued));
+    public static BookCopy ToDomain(CopyView view) => BookCopy.FromRecord(new BookCopyRecord(view.Id, view.Isbn, view.IsIssued));
 
     // ---------- Loan: примірник відновлюється разом з видачею, бо доменний Loan тримає посилання на BookCopy.
     public static Loan ToDomain(LoanView view) =>
-        Loan.FromDto(
-            new LoanDto(view.Id, view.Copy.Id, view.ReaderId, view.IssuedOn, view.ReturnedOn, view.Status.ToString(), view.LoanDays),
+        Loan.FromRecord(
+            new LoanRecord(view.Id, view.Copy.Id, view.ReaderId, view.IssuedOn, view.ReturnedOn, view.Status.ToString(), view.LoanDays),
             ToDomain(view.Copy));
 
     public static LoanRow ToRow(Loan loan) => new()
