@@ -1,0 +1,6 @@
+# Тиждень 13: у репозиторії — LF (як у .editorconfig); Docker і CI на Linux отримують ті самі файли.
+* text=auto eol=lf
+*.sln text eol=crlf
+*.png binary
+*.jpg binary
+*.db binary

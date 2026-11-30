@@ -39,7 +39,11 @@ public class EndToEndTests
 {
     private static BookModel Kobzar() => new()
     {
-        Isbn = "978-617-12-3456-7", Title = "Кобзар", Author = "Тарас Шевченко", Year = 1840, Copies = 2
+        Isbn = "978-617-12-3456-7",
+        Title = "Кобзар",
+        Author = "Тарас Шевченко",
+        Year = 1840,
+        Copies = 2
     };
 
     [Fact] // сценарій захисту 2–4: порожній список → створення → редагування → невалідна форма → конфлікт → видалення

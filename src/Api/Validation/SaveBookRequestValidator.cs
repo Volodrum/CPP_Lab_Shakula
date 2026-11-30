@@ -1,4 +1,3 @@
-using Api.Contracts;
 using Core.Domain;
 using Core.Services;
 using FluentValidation;

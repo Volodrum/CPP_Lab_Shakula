@@ -10,7 +10,12 @@ public class BooksApiClientTests
 {
     private static BookModel ValidModel(string id = "") => new()
     {
-        Id = id, Isbn = "978-617-12-3456-7", Title = "Кобзар", Author = "Тарас Шевченко", Year = 1840, Copies = 2
+        Id = id,
+        Isbn = "978-617-12-3456-7",
+        Title = "Кобзар",
+        Author = "Тарас Шевченко",
+        Year = 1840,
+        Copies = 2
     };
 
     [Fact] // фільтр, сортування і сторінка йдуть в Api query-параметрами — фільтрує сервер, а не UI

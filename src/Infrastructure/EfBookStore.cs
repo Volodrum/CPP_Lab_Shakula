@@ -150,7 +150,10 @@ public sealed class EfBookStore(AppDbContext db, TimeProvider? clock = null) : I
                                     $"Примірник {copy.Id}: у каталозі немає видання з ISBN {copy.Isbn}.");
                 _db.Copies.Add(new CopyRow
                 {
-                    Id = copy.Id, BookId = bookId, IsIssued = copy.IsIssued, RegisteredAt = _clock.GetUtcNow()
+                    Id = copy.Id,
+                    BookId = bookId,
+                    IsIssued = copy.IsIssued,
+                    RegisteredAt = _clock.GetUtcNow()
                 });
                 break;
 
