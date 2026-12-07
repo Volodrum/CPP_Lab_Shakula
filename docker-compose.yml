@@ -1,0 +1,47 @@
+# Тиждень 14: уся система однією командою — docker compose up --build
+# Порти й ім'я файлу БД — змінні з .env (шаблон — .env.example); без .env діють значення після ":-".
+# Тут немає жодного пароля: SQLite працює без облікових даних, а справжні секрети передавали б через .env
+# (у .gitignore) або secrets оркестратора, а не через цей файл у git.
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: crossapp-api:lab14
+    ports:
+      - "${API_PORT:-8080}:8080"            # хост:контейнер; зайнятий 8080 → змініть ліву частину (API_PORT у .env)
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__AppDb=Data Source=/app/data/${DB_FILE:-app.db}
+      - Database__MigrateOnStartup=true    # міграції EF Core при старті (спосіб «а»), потім сідування порожньої БД
+      - OpenApi__Enabled=true              # Scalar на http://localhost:8080/scalar/v1 для демонстрації; у справжньому продакшені — false
+      - Cors__WebOrigin=http://localhost:${WEB_PORT:-5090}
+    volumes:
+      - ./data:/app/data                    # bind mount: app.db лежить на хості в ./data і переживає down/up
+    healthcheck:
+      # В образі aspnet немає ні curl, ні wget — запит до /health робить сам bash через /dev/tcp.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q ' 200 '"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: src/Web/Dockerfile
+    image: crossapp-web:lab14
+    ports:
+      - "${WEB_PORT:-5090}:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - Api__BaseUrl=http://api:8080        # усередині мережі compose хост Api — ім'я сервісу, а не localhost
+      - Api__PublicUrl=http://localhost:${API_PORT:-8080}   # та сама Api, але як її бачить браузер на хості (посилання Scalar)
+    depends_on:
+      api:
+        condition: service_healthy          # Web стартує, коли Api застосував міграції і відповідає на /health
+    restart: unless-stopped
