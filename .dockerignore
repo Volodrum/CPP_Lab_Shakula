@@ -1,0 +1,47 @@
+# Тиждень 14: що НЕ потрапляє в build context. Без цього файлу docker відправив би демону bin/obj
+# з Windows-артефактами (і зламав би restore/publish у Linux), .git, локальні БД і секрети.
+
+# Артефакти збирання (на будь-якій глибині)
+bin/
+obj/
+**/bin/
+**/obj/
+publish/
+**/TestResults/
+
+# Git, IDE
+.git/
+.gitignore
+.gitattributes
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Дані й локальні БД — вони живуть у томі, а не в образі
+data/
+**/data/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Секрети й локальні налаштування середовища
+.env
+.env.*
+secrets.json
+appsettings.*.local.json
+
+# Файли контейнеризації і документація збірці не потрібні
+Dockerfile
+**/Dockerfile
+docker-compose*.yml
+compose*.yml
+.dockerignore
+*.md
+docs/
+samples/
+
+# Тести в образі не запускаються (їх проганяє dotnet test локально і CI на тижні 15)
+tests/
