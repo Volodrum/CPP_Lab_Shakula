@@ -6,6 +6,10 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- Тиждень 14: _framework/blazor.web.js у .NET 10 постачає пакет Microsoft.AspNetCore.App.Internal.Assets.
+         SDK додає його до restore, лише якщо бачить .razor-файли, а Dockerfile робить restore до COPY . .
+         (лише csproj — заради кешу шарів). Без цього рядка образ віддавав 404 на blazor.web.js і порожню сторінку. -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
   </PropertyGroup>
 
   <ItemGroup>
