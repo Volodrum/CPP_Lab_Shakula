@@ -3,6 +3,7 @@ using System.Text.Json;
 using Api;
 using Api.Endpoints;
 using Api.Errors;
+using Api.Health;
 using Api.Mapping;
 using Api.Validation;
 using Core.Abstractions;
@@ -23,6 +24,8 @@ using Scalar.AspNetCore;
 // в спільний src/Contracts (дод. завдання 3), JSON від цього не змінився.
 // Тиждень 13: явний camelCase, один формат ProblemDetails для 400/404/409/500, маршрути /api/v1/books.
 // Залежності: Api → Core, Infrastructure, Contracts. Лише тут IBookStore склеюється з EfBookStore.
+// Тиждень 14: той самий код у контейнері (Dockerfile, docker-compose.yml). Змінено лише інфраструктурне:
+// /health через AddHealthChecks з перевіркою БД; порт, рядок підключення і міграції задає environment.
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- OpenAPI-документ /openapi/v1.json (UI Scalar підключається нижче, лише в Development)
@@ -99,16 +102,22 @@ builder.Services.AddCors(o => o.AddPolicy(WebCorsPolicy, p => p
     .AllowAnyMethod()
     .WithExposedHeaders("Location"))); // щоб WASM-клієнт міг прочитати Location після 201
 
+// ---------- Health checks (тиждень 14): процес + доступність SQLite.
+builder.Services.AddApiHealthChecks();
+
 var app = builder.Build();
 
 // ---------- Схема БД. У Development — міграції при старті (зручно на парі); у Production схему оновлюють
 // командою `dotnet ef database update` або SQL-скриптом (`dotnet ef migrations script`) перед розгортанням.
-// Database:MigrateOnStartup=true вмикає це й поза Development (так роблять інтеграційні тести).
+// Database:MigrateOnStartup=true вмикає це й поза Development: так роблять інтеграційні тести і docker-compose.yml
+// (тиждень 14, спосіб «а»: в образі aspnet немає dotnet-ef, а один екземпляр Api не створює гонки міграцій).
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate(); // створює app.db і застосовує всі ще не застосовані міграції (див. __EFMigrationsHistory)
+    if (app.Logger.IsEnabled(LogLevel.Information)) // видно в `docker compose logs api`
+        app.Logger.LogInformation("Схема БД актуальна: {Migrations}", string.Join(", ", db.Database.GetAppliedMigrations()));
 
     // Дод. завдання 3: порожня БД отримує стартовий каталог (Catalog:Seed, за замовчуванням true).
     var catalog = app.Configuration.GetSection(CatalogOptions.Section).Get<CatalogOptions>() ?? new CatalogOptions();
@@ -119,7 +128,9 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Databas
 app.UseExceptionHandler();  // виняток → ApiExceptionHandler → ProblemDetails, без stack trace
 app.UseStatusCodePages();   // порожні 404/405 теж отримують тіло ProblemDetails
 
-if (app.Environment.IsDevelopment())
+// OpenApi:Enabled=true відкриває документацію й поза Development — так робить docker-compose.yml (тиждень 14),
+// щоб CRUD можна було показати зі Scalar на хості. За замовчуванням у Production її немає.
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("OpenApi:Enabled"))
 {
     app.MapOpenApi();                 // /openapi/v1.json
     app.MapScalarApiReference();      // /scalar/v1
@@ -128,9 +139,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors(WebCorsPolicy); // обов'язково до MapBooks(): політика має стояти в конвеєрі до кінцевих точок
 
-app.MapGet("/health", () => TypedResults.Ok(new { status = "ok" }))
-    .WithTags("Service")
-    .WithSummary("Перевірка, що сервіс живий");
+app.MapApiHealthChecks(); // /health: 200 {"status":"healthy",...} або 503, якщо БД недоступна (тиждень 14)
 
 app.MapBooks(); // /api/v1/books + застарілий псевдонім /api/books (тиждень 13)
 
