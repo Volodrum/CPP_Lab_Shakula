@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject BooksApiClient Api
+@inject IConfiguration Config
 
 <div class="page">
     <div class="sidebar">
@@ -26,5 +27,12 @@
 </div>
 
 @code {
-    private string ScalarUrl => new Uri(Api.BaseAddress!, "scalar/v1").ToString();
+    // Тиждень 14: посилання відкриває браузер користувача, а BaseUrl — адреса для запитів сервер → сервер.
+    // У compose це різні адреси: ім'я сервісу api видно лише всередині мережі compose, а браузер на хості ходить через опублікований порт,
+    // тому для посилання є окремий Api:PublicUrl; без нього (локальний запуск) — та сама BaseUrl.
+    private string ScalarUrl => new Uri(PublicApi, "scalar/v1").ToString();
+
+    private Uri PublicApi => Uri.TryCreate(Config["Api:PublicUrl"]?.TrimEnd('/') + "/", UriKind.Absolute, out var url)
+        ? url
+        : Api.BaseAddress!;
 }

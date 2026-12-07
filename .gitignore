@@ -460,8 +460,12 @@ publish/
 [Pp]ub/
 [Pp]ublish/
 # Лаб. 9: дані каталогу створюються під час роботи програми; секрети — лише в user-secrets / змінних середовища
-data/
-**/data/
+/data/*
+!/data/.gitkeep
+src/**/data/
+tests/**/data/
+# Лаб. 14: ./data — том для SQLite у docker compose; у git лише .gitkeep. .env — локальні порти/секрети (шаблон .env.example)
+.env
 secrets.json
 appsettings.*.local.json
 *.json.tmp
